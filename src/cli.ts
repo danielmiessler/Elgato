@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // elgato: pair and drive thermostats over Matter, and check your Hue and garage config.
-//   elgato pair <11-digit code> <key> <label>   join a thermostat (turn on pairing mode in your current app first)
+//   elgato pair <key> <label>                   join a thermostat; asks for the 11-digit setup code (turn on pairing mode in your current app first)
 //   elgato status                               every joined thermostat: current, target, mode
 //   elgato mode <key|all> <off|heat|cool|auto>
 //   elgato temp <key|all> <°C>
@@ -31,14 +31,18 @@ async function withClimate<T>(fn: (c: Climate) => Promise<T>): Promise<T> {
 
 switch (cmd) {
   case "pair": {
-    if (!a || !b) throw new Error("usage: elgato pair <code> <key> <label>");
-    const id = await withClimate((c) => c.pair(a, b, rest.join(" ") || b));
-    console.log("Joined " + (rest.join(" ") || b) + " as node " + id);
+    // The setup code is read from a prompt (or a pipe), never argv, so it stays out of shell history and the process list.
+    if (!a) throw new Error("usage: elgato pair <key> <label>");
+    const label = [b, ...rest].filter(Boolean).join(" ") || a;
+    const code = (prompt("11-digit setup code for " + label + ":") ?? "").replace(/[\s-]/g, "");
+    if (!/^(\d{11}|\d{21})$/.test(code)) throw new Error("that is not an 11- or 21-digit Matter setup code");
+    const id = await withClimate((c) => c.pair(code, a, label));
+    console.log("Joined " + label + " as node " + id);
     break;
   }
   case "status": {
     const rs = await withClimate((c) => c.read());
-    if (!rs.length) console.log("No thermostats joined yet. Run: elgato pair <code> <key> <label>");
+    if (!rs.length) console.log("No thermostats joined yet. Run: elgato pair <key> <label>");
     for (const r of rs) console.log(r.label + ": current " + fmt(r.current) + ", target " + fmt(r.target) + ", mode " + (r.mode ?? "–") + (r.online ? "" : " (offline)"));
     break;
   }

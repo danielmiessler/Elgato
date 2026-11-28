@@ -40,7 +40,7 @@ Prove it before telling me it works: unit tests for the dial maths and every par
 Write a small TypeScript module and CLI (Bun) that controls my Matter thermostats directly, as an extra Matter admin, so my current app (<Apple Home / Google Home / vendor app>) keeps working alongside it.
 
 Done looks like this:
-- "pair <11-digit code> <key> <label>" joins a thermostat using the setup code my current app shows when I turn on pairing mode for that device, and remembers my label for it.
+- "pair <key> <label>" joins a thermostat: it asks for the setup code my current app shows when I turn on pairing mode (read from a prompt, never a command-line argument, so it stays out of shell history), and remembers my label for it.
 - "status" prints, for every joined thermostat: current temperature, target, mode, and whether it answered.
 - "mode <key|all> <off|heat|cool|auto>" and "temp <key|all> <°C>" change it and print the result read back from the device.
 - In heat mode the target is the heating setpoint; in cool, the cooling setpoint; in auto, both setpoints move together and keep their gap, changed in the order that never makes them cross the thermostat's minimum gap. Off refuses a target change.

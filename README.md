@@ -38,7 +38,7 @@ chmod 600 ~/.config/elgato/config.json   # it holds your Hue key
 # Delete the sections for devices you don't have (no garage? remove "garage" and closeGarage).
 
 # Join each thermostat. In your current app, turn on pairing mode for it to get an 11-digit code.
-bun src/cli.ts pair 12345678901 living "Living Room"
+bun src/cli.ts pair living "Living Room"   # asks for the 11-digit code
 bun src/cli.ts status
 
 bun run setup     # builds the plugin, installs it, adds a "Home" page to each deck you listed

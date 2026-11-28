@@ -32,7 +32,7 @@ The values in these pictures are invented. `bun run mockups` redraws them from t
 ```bash
 git clone https://github.com/danielmiessler/Elgato && cd Elgato
 bun install
-mkdir -p ~/.config/elgato && cp config.example.json ~/.config/elgato/config.json
+mkdir -p ~/.config/elgato && cp -n config.example.json ~/.config/elgato/config.json   # -n keeps a config you already have
 chmod 600 ~/.config/elgato/config.json   # it holds your Hue key
 # edit it: your bridge, key, rooms, garage host, tiles and layouts.
 # Delete the sections for devices you don't have (no garage? remove "garage" and closeGarage).

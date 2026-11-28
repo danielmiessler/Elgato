@@ -29,7 +29,7 @@ Traps we already hit:
 - The Stream Deck+ model id in profile manifests is 20GBD9901, and the XL is 20GAT9901 (20GAT9902 for the newer XL). Keypad slots are "col,row"; Stream Deck+ dials are Encoder slots "0,0" to "3,0". The $B1 dial layout takes title, value, icon and indicator in setFeedback.
 - Stream Deck starts plugins with a bare PATH, so any command you run from the plugin needs /opt/homebrew/bin and ~/.bun/bin added.
 - After a USB reconnect Stream Deck may not reattach actions to a running plugin; exiting on deviceDidConnect after a drop makes it relaunch cleanly.
-- Apple Home has no API. Driving thermostats through Shortcuts.app is fragile (Home actions take fixed values, the accessory picker opens in a separate window automation can't see, and Shortcuts won't run while the Mac is locked). Use Matter multi-admin instead (prompt 2).
+- Apple Home has no API. Driving thermostats through Shortcuts.app is fragile (Home actions take fixed values, the accessory picker opens in a separate window automation can't see, and Shortcuts won't run while the Mac is locked). Use Matter multi-admin instead: with matter.js, join each thermostat as an extra controller using the setup code my home app shows when I turn on pairing mode. The home app keeps working beside it, and the plugin reads and writes the thermostat on the local network.
 
 Prove it before telling me it works: unit tests for the dial maths and every parser; a contact sheet PNG of every key face rendered from the SVGs you send (resvg works), which you look at yourself; and a read of each device after one real action.
 ```
@@ -78,7 +78,7 @@ Write a TypeScript client for a garage door exposed as a cover by an ESPHome dev
 Done looks like this:
 - read() returns open, closed, opening, closing or stopped from GET http://<host>/cover/<id> ({state, current_operation, position}); an unknown shape is an error, never a guess.
 - move("open" | "close") sends POST /cover/<id>/open or /close, then reads until the door reports moving or done, up to six seconds, and fails if it never does.
-- Nothing ever opens the door except an explicit call to move("open"), which my Stream Deck only makes on a press of the garage key.
+- Nothing ever opens the door except an explicit call to move("open"); no other function, retry or "set the house" routine calls it.
 
 Prove it with a unit test of the parser over each state, and one real read. Don't open my door to test it.
 ```
@@ -88,11 +88,19 @@ Prove it with a unit test of the parser over each state, and one real read. Don'
 ```text
 Add "command tiles" to my Stream Deck plugin: a key whose face comes from a command I write.
 
+My plugin (Bun + TypeScript, Stream Deck SDK v2) is at <path>, its config file is <path, e.g. ~/.config/elgato/config.json>, and it draws each key with a function at <path> that takes the fields below and returns a 144x144 SVG. If that function cannot draw one of the fields yet, add it.
+
 Done looks like this:
-- A tile is configured as {command, every (seconds), press (optional command)}. The plugin runs the command through /bin/sh from the repo directory on that schedule, with a timeout, and draws the last JSON line it printed.
-- The JSON is {value, sub?, icon?, accent?, tone?, gauge?, battery?, quake?, swatch?}. Only value is required; unknown or malformed fields are dropped, never passed through; a command that prints no JSON or exits non-zero shows "no reply" on the key and logs why.
+- A tile is configured in my config file's tiles section by name, as {command, every (seconds), press (optional command)}. A key shows a tile through a "tile" action whose settings name it: {"tile": "power"}. On that schedule, with a timeout, the plugin runs the command through /bin/sh and draws the last JSON line it printed.
+- Commands run from the plugin's source folder (the one holding package.json, so commands like "bun examples/x.ts" work). The plugin learns that folder from a repo.txt file next to its installed binary, holding the folder's absolute path, and falls back to my home directory when the file is missing. If my installer does not write repo.txt yet, add that to it.
+- The JSON is {value, sub?, icon?, accent?, tone?, gauge?, battery?, quake?, swatch?}:
+  - value (string, required): the big text on the key. sub (string): one short line under it.
+  - icon (string): a pictogram name (e.g. bolt, air, cloud, calendar, server), each a simple stroked drawing on a 24-unit grid; an unknown name falls back to a generic one.
+  - accent (string): a #rrggbb colour for the key. tone: one of normal, active, warn, busy, idle.
+  - gauge (0-1): a ring that fills. battery (0-100): a battery outline that fills, green to red. quake (magnitude, 0-10): a zig-zag seismogram whose swing grows with magnitude. swatch (array of #rrggbb): a background gradient of those colours.
+  - Unknown or malformed fields are dropped, never passed through; numbers are clamped to their range. A command that prints no JSON or exits non-zero shows "no reply" on the key and logs why.
 - Pressing a tile runs its press command if it has one, then re-reads it; otherwise a press just refreshes it.
-- Write four example tiles that need no account: the newest earthquake within N km this week (USGS GeoJSON feed), the current temperature and wind (Open-Meteo), CO2 from an AirGradient monitor's local API, and how many of a list of hosts answer a ping.
+- Write four example tiles that need no account, each taking its inputs as flags: the newest earthquake within N km of <lat,lon> this week (USGS GeoJSON feed), the current temperature and wind at <lat,lon> (Open-Meteo), CO2 from an AirGradient monitor's local API at <host> (skip this one if I have no AirGradient), and how many of a list of hosts answer a ping.
 
 Prove it with unit tests of the JSON parsing (good line, junk before it, missing value, bad colours) and by running each example once.
 ```
@@ -100,7 +108,9 @@ Prove it with unit tests of the JSON parsing (good line, junk before it, missing
 ## 6. Key faces that show what they are
 
 ```text
-Design the key faces for my Stream Deck plugin as code: one function that returns a 144x144 SVG.
+Design the key faces for my Stream Deck plugin (Bun + TypeScript, at <path>) as code: one function, face(opts), that returns a 144x144 SVG.
+
+opts is {icon, accent, value, sub?, tone?, gauge?, art?, swatch?}: icon is a pictogram name, accent a #rrggbb category colour, value the big text, sub one short line, tone one of the tones below, gauge 0-1 for a ring, art an SVG fragment for a live drawing that replaces the icon, swatch a list of #rrggbb for a gradient background. Write the live drawings as their own small functions that return art.
 
 Done looks like this:
 - Each face has a pictogram drawn on a 24-unit grid (stroked, round caps, like Lucide), a category colour (climate blue and orange, lights amber, scenes purple, power yellow, air teal, system light blue), the value in large bold type and one short line under it.
@@ -115,7 +125,15 @@ Prove it with a contact sheet: render every face to PNG (resvg -w 144), tile the
 ## 7. Mockups of the decks
 
 ```text
-Write a script that draws a Stream Deck+ (4x2 keys, a touch strip in four sections, four knobs) and a Stream Deck XL (8x4 keys) as SVG and PNG, using my plugin's own key-face functions, from invented readings only, so I can show the layout without exposing anything real from my house.
+Write a script that draws a Stream Deck+ (4x2 keys, a touch strip in four sections, four knobs) and a Stream Deck XL (8x4 keys) as SVG and PNG, so I can show the layout without exposing anything real from my house.
+
+Done looks like this:
+- The keys are drawn by my plugin's own key-face function (the one that returns a 144x144 SVG per key, at <path to it>), so the mockup matches the real deck. If the plugin has no such function, write a simple one first: a rounded square, a pictogram, the value in large type and one short line under it.
+- Every reading is invented: no real meeting titles, room readings, hostnames or numbers from my accounts.
+- Each key face is nested into the deck drawing at its slot; any gradient or clip ids inside a face are renamed per key so one key's gradient never shows on another.
+- It writes docs/stream-deck-plus.svg/.png and docs/stream-deck-xl.svg/.png (render the PNGs with resvg).
+
+Prove it by opening both PNGs and looking at them yourself: every key readable, no two keys sharing one key's colours by mistake, nothing real on them.
 ```
 
 ## 8. Installing onto the decks
@@ -123,9 +141,13 @@ Write a script that draws a Stream Deck+ (4x2 keys, a touch strip in four sectio
 ```text
 Write the install script for my Stream Deck plugin.
 
+My plugin is Bun + TypeScript at <path>, with its entry point at <path, e.g. src/plugin.ts>, a plugin folder holding manifest.json and icons at <path, e.g. plugin/>, and the plugin UUID <uuid, e.g. com.you.home>. Each action in manifest.json has the UUID <plugin uuid>.<action name>, so the layout's action "cool" becomes the key action <plugin uuid>.cool. Some keys are command tiles: keys whose face comes from a shell command in my config, run from the plugin's source folder.
+
 Done looks like this:
-- It stops Stream Deck and waits for it to exit, builds and signs the plugin binary, copies the plugin folder into ~/Library/Application Support/com.elgato.StreamDeck/Plugins/<uuid>.sdPlugin/, and records the repo path for tile commands.
-- For each deck in my config (plus and/or xl), it finds the profiles for that model, backs each one up, and either creates a page with my layout's name or fills the empty slots of an existing page with that name.
+- My config file is <path, e.g. ~/.config/elgato/config.json>. Its layouts section says which actions go where, per deck, and each slot can carry settings that say which room, scene or tile it is for: {"plus": {"page": "Home", "keys": {"0,0": {"action": "cool"}, "1,1": {"action": "scene", "settings": {"scene": "Relax"}}}, "dials": {"0,0": {"action": "temperature"}}}, "xl": {"page": "Home", "keys": {"0,0": {"action": "tile", "settings": {"tile": "power"}}, "0,1": {"action": "room", "settings": {"room": "Kitchen"}}}}}. The installer copies those settings into the key's Settings in the profile, where the plugin reads them.
+- It stops Stream Deck and waits for it to exit, builds the plugin binary (bun build --compile <entry> --outfile <plugin folder>/<binary name in manifest.json>) and signs it (codesign --force -s - <binary>; macOS kills an unsigned compiled binary on launch), copies the plugin folder into ~/Library/Application Support/com.elgato.StreamDeck/Plugins/<uuid>.sdPlugin/, and writes the source folder's absolute path to repo.txt in the installed plugin folder, so command tiles run from there.
+- For each deck in the layouts section (plus and/or xl), it finds that model's profiles under ~/Library/Application Support/com.elgato.StreamDeck/ProfilesV3 (model id 20GBD9901 for the Stream Deck+, 20GAT9901 or 20GAT9902 for the XL; keypad slots are "col,row", Stream Deck+ dials are Encoder slots "0,0" to "3,0"), backs each profile up, and either creates a page with the layout's page name or fills the empty slots of an existing page with that name.
+- Stream Deck rewrites its profiles from memory when it quits, so it refuses to edit them while the app is still running.
 - It never replaces or moves a key that is already there. This logic is a pure function with a unit test.
-- It starts Stream Deck again at the end and prints what it filled.
+- It starts Stream Deck again at the end with: open -g -a "Elgato Stream Deck" --args --runinbk, and prints what it filled.
 ```

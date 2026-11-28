@@ -33,8 +33,9 @@ switch (cmd) {
   case "pair": {
     // The setup code is read from a prompt (or a pipe), never argv, so it stays out of shell history and the process list.
     if (!a) throw new Error("usage: elgato pair <key> <label>");
+    if (/^[\d\s-]{11,}$/.test(a)) throw new Error("pair takes <key> <label> now and asks for the code, so it stays out of your shell history");
     const label = [b, ...rest].filter(Boolean).join(" ") || a;
-    const code = (prompt("11-digit setup code for " + label + ":") ?? "").replace(/[\s-]/g, "");
+    const code = (prompt("Matter setup code for " + label + " (11 or 21 digits):") ?? "").replace(/[\s-]/g, "");
     if (!/^(\d{11}|\d{21})$/.test(code)) throw new Error("that is not an 11- or 21-digit Matter setup code");
     const id = await withClimate((c) => c.pair(code, a, label));
     console.log("Joined " + label + " as node " + id);

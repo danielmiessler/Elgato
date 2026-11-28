@@ -32,13 +32,14 @@ The values in these pictures are invented. `bun run mockups` redraws them from t
 ```bash
 git clone https://github.com/danielmiessler/Elgato && cd Elgato
 bun install
-mkdir -p ~/.config/elgato && cp -n config.example.json ~/.config/elgato/config.json   # -n keeps a config you already have
-chmod 600 ~/.config/elgato/config.json   # it holds your Hue key
+mkdir -p -m 700 ~/.config/elgato
+cp -n config.example.json ~/.config/elgato/config.json   # -n keeps a config you already have
+chmod 600 ~/.config/elgato/config.json                    # it holds your Hue key
 # edit it: your bridge, key, rooms, garage host, tiles and layouts.
 # Delete the sections for devices you don't have (no garage? remove "garage" and closeGarage).
 
 # Join each thermostat. In your current app, turn on pairing mode for it to get an 11-digit code.
-bun src/cli.ts pair living "Living Room"   # asks for the 11-digit code
+bun src/cli.ts pair living "Living Room"   # asks for the setup code
 bun src/cli.ts status
 
 bun run setup     # builds the plugin, installs it, adds a "Home" page to each deck you listed

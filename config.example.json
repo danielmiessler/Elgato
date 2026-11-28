@@ -1,0 +1,194 @@
+{
+  "matterStorage": "~/.config/elgato/matter",
+  "hue": {
+    "bridge": "192.0.2.10",
+    "key": "YOUR-HUE-APPLICATION-KEY",
+    "bands": [
+      {
+        "start": "07:00",
+        "maxPct": 80
+      },
+      {
+        "start": "17:00",
+        "maxPct": 60
+      },
+      {
+        "start": "20:00",
+        "maxPct": 35
+      },
+      {
+        "start": "22:00",
+        "maxPct": 15
+      }
+    ],
+    "exclude": [
+      "Office"
+    ],
+    "lightRooms": [
+      "Living Room",
+      "Kitchen",
+      "Bedroom",
+      "Office"
+    ]
+  },
+  "garage": {
+    "host": "garage-door.local",
+    "entity": "door"
+  },
+  "goodnight": {
+    "thermostat": {
+      "mode": "heat",
+      "target": 18
+    },
+    "lightsOff": true,
+    "nightScene": {
+      "scene": "Nightlight",
+      "room": "Hallway"
+    },
+    "closeGarage": true,
+    "commands": []
+  },
+  "tiles": {
+    "quakes": {
+      "command": "bun examples/usgs-quakes.ts --lat 47.61 --lon -122.33 --km 100",
+      "every": 300
+    },
+    "weather": {
+      "command": "bun examples/open-meteo.ts --lat 47.61 --lon -122.33",
+      "every": 600
+    },
+    "air": {
+      "command": "bun examples/airgradient-local.ts --host airgradient.local --label 'living room'",
+      "every": 60
+    },
+    "machines": {
+      "command": "bun examples/ping-hosts.ts nas.local printer.local",
+      "every": 120
+    },
+    "hello": {
+      "command": "bun examples/static.ts --icon bolt --value Hello --sub edit me"
+    }
+  },
+  "houseDial": [
+    "weather",
+    "air",
+    "quakes",
+    "machines"
+  ],
+  "decks": {
+    "plus": {
+      "page": "Home",
+      "keys": {
+        "0,0": {
+          "action": "cool"
+        },
+        "1,0": {
+          "action": "heat"
+        },
+        "2,0": {
+          "action": "auto"
+        },
+        "3,0": {
+          "action": "off"
+        },
+        "0,1": {
+          "action": "goodnight"
+        },
+        "1,1": {
+          "action": "garage"
+        },
+        "2,1": {
+          "action": "scene",
+          "settings": {
+            "scene": "Relax"
+          }
+        },
+        "3,1": {
+          "action": "alloff"
+        }
+      },
+      "dials": {
+        "0,0": {
+          "action": "temperature"
+        },
+        "1,0": {
+          "action": "lights"
+        },
+        "2,0": {
+          "action": "scenes"
+        },
+        "3,0": {
+          "action": "house"
+        }
+      }
+    },
+    "xl": {
+      "page": "Home",
+      "keys": {
+        "0,0": {
+          "action": "tile",
+          "settings": {
+            "tile": "weather"
+          }
+        },
+        "1,0": {
+          "action": "tile",
+          "settings": {
+            "tile": "air"
+          }
+        },
+        "2,0": {
+          "action": "tile",
+          "settings": {
+            "tile": "quakes"
+          }
+        },
+        "3,0": {
+          "action": "tile",
+          "settings": {
+            "tile": "machines"
+          }
+        },
+        "0,1": {
+          "action": "room",
+          "settings": {
+            "room": "Living Room"
+          }
+        },
+        "1,1": {
+          "action": "room",
+          "settings": {
+            "room": "Kitchen"
+          }
+        },
+        "2,1": {
+          "action": "room",
+          "settings": {
+            "room": "Bedroom"
+          }
+        },
+        "3,1": {
+          "action": "alloff"
+        },
+        "0,2": {
+          "action": "scene",
+          "settings": {
+            "scene": "Relax"
+          }
+        },
+        "1,2": {
+          "action": "scene",
+          "settings": {
+            "scene": "Nightlight"
+          }
+        },
+        "2,2": {
+          "action": "garage"
+        },
+        "3,2": {
+          "action": "goodnight"
+        }
+      }
+    }
+  }
+}

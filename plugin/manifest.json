@@ -1,0 +1,266 @@
+{
+  "UUID": "com.danielmiessler.elgato",
+  "Name": "Elgato Home",
+  "Author": "Daniel Miessler",
+  "Description": "Thermostats over Matter, Hue lights and scenes, a garage door, and live tiles for anything you can script.",
+  "Version": "1.0.0.0",
+  "SDKVersion": 2,
+  "CodePath": "bin/plugin",
+  "CodePathMac": "bin/plugin",
+  "Icon": "icons/plugin",
+  "Category": "Elgato Home",
+  "CategoryIcon": "icons/plugin",
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "Actions": [
+    {
+      "UUID": "com.danielmiessler.elgato.cool",
+      "Name": "Cool",
+      "Icon": "icons/action",
+      "Tooltip": "Set every joined thermostat to cool.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.heat",
+      "Name": "Heat",
+      "Icon": "icons/action",
+      "Tooltip": "Set every joined thermostat to heat.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.auto",
+      "Name": "Auto",
+      "Icon": "icons/action",
+      "Tooltip": "Set every joined thermostat to auto.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.off",
+      "Name": "Off",
+      "Icon": "icons/action",
+      "Tooltip": "Turn every joined thermostat off.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.goodnight",
+      "Name": "Goodnight",
+      "Icon": "icons/action",
+      "Tooltip": "Run your night routine, then show anything it left undone.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.garage",
+      "Name": "Garage door",
+      "Icon": "icons/action",
+      "Tooltip": "Open or close the garage door; shows its state.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.room",
+      "Name": "Room lights",
+      "Icon": "icons/action",
+      "Tooltip": "Toggle one Hue room (settings: room).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.alloff",
+      "Name": "All lights off",
+      "Icon": "icons/action",
+      "Tooltip": "Turn every Hue light off.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.scene",
+      "Name": "Hue scene",
+      "Icon": "icons/action",
+      "Tooltip": "Apply a Hue scene to the whole house (settings: scene).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.tile",
+      "Name": "Command tile",
+      "Icon": "icons/action",
+      "Tooltip": "Show what your command prints; a press runs its press command (settings: tile).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.temperature",
+      "Name": "Temperature dial",
+      "Icon": "icons/action",
+      "Tooltip": "Turn to change the target; press to switch rooms.",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "icons/action",
+        "TriggerDescription": {
+          "Rotate": "Temperature",
+          "Push": "Next room",
+          "Touch": "Refresh"
+        }
+      },
+      "States": [
+        {
+          "Image": "icons/key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.lights",
+      "Name": "Lights dial",
+      "Icon": "icons/action",
+      "Tooltip": "Turn for brightness, capped by time of day; press for the next room.",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "icons/action",
+        "TriggerDescription": {
+          "Rotate": "Brightness",
+          "Push": "Next room",
+          "Touch": "Refresh"
+        }
+      },
+      "States": [
+        {
+          "Image": "icons/key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.scenes",
+      "Name": "Scenes dial",
+      "Icon": "icons/action",
+      "Tooltip": "Turn to browse scenes; press to apply; tap for house or room.",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "icons/action",
+        "TriggerDescription": {
+          "Rotate": "Browse",
+          "Push": "Apply",
+          "Touch": "House or room"
+        }
+      },
+      "States": [
+        {
+          "Image": "icons/key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.danielmiessler.elgato.house",
+      "Name": "House dial",
+      "Icon": "icons/action",
+      "Tooltip": "Turn through your house tiles.",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "icons/action",
+        "TriggerDescription": {
+          "Rotate": "Next tile",
+          "Push": "Refresh",
+          "Touch": "Refresh"
+        }
+      },
+      "States": [
+        {
+          "Image": "icons/key"
+        }
+      ]
+    }
+  ]
+}
